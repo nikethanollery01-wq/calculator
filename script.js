@@ -20,9 +20,9 @@ function multiply(num1,num2){
     return num1*num2
 }
 
-function divide(numerator,dereplaceminator){
-    if(dereplaceminator === 0) return "Error"
-    else return numerator/dereplaceminator
+function divide(numerator,denominator){
+    if(denominator === 0) return "Error"
+    else return numerator/denominator
 }
 
 function operate(opLeft,opRight,op){
@@ -44,42 +44,37 @@ function operate(opLeft,opRight,op){
     operation = null
 }
 
-function appendDecimal(targetValue){
-    if(operation != null){
-            if(!operatorRight) operatorRight = "0"
-            if(!operatorRight.includes(".")){
-                operatorRight += targetValue
-                renderAppend(targetValue)
-                currentState = "operatorRight"
-            }
-    }else {
-            if(!operatorLeft) operatorLeft = "0"
-            if(!operatorLeft.includes(".")){
-                operatorLeft += targetValue
-                renderAppend(targetValue)
-                currentState = "operatorLeft"
-            }
-        }
-}
 
+function appendDecimal(targetValue){
+    if(currentState == null || currentState === "operatorLeft"){
+        if(!operatorLeft) operatorLeft = "0"
+        if(!operatorLeft.includes(".")){
+            operatorLeft += targetValue
+            renderReplace(operatorLeft)
+        }
+    }else{
+        if(!operatorRight) operatorRight = "0"
+        if(!operatorRight.includes(".")){
+            operatorRight += targetValue
+            renderReplace(operatorRight)
+        }
+    }
+}
 
 function appendNumber(targetValue){
-    if(operation != null){
-            if(operatorRight != null)
-                operatorRight += targetValue 
-            else
-                operatorRight = targetValue
-            renderReplace(operatorRight)
-            currentState = "operatorRight"
+    if(operation == null){
+        if(operatorLeft == null) operatorLeft = targetValue
+        else operatorLeft += targetValue
+        renderReplace(operatorLeft)
+        currentState = "operatorLeft"
     }else{
-            if(operatorLeft != null)
-                operatorLeft += targetValue
-            else
-                operatorLeft = targetValue
-            renderReplace(operatorLeft)
-            currentState = "operatorLeft" 
-        }
+        if(operatorRight == null) operatorRight = targetValue
+        else operatorRight += targetValue
+        renderReplace(operatorRight)
+        currentState = "operatorRight"
+    }
 }
+
 
 numberListener.addEventListener("click", (event) => {
     let target = event.target
@@ -107,16 +102,20 @@ operatorListener.addEventListener("click", (event) => {
 })
 
 evaluate.addEventListener("click", () => {
-    if(operatorLeft != null &&
-        operatorRight != null &&
-        operation != null)
-        operate(Number(operatorLeft),Number(operatorRight),operation)
+    if(operatorLeft == null ||
+        operatorRight == null ||
+        operation == null){
+            renderReplace("Error")
+            return
+        }
+    operate(Number(operatorLeft),Number(operatorRight),operation)
 })
 
 clear.addEventListener("click", () =>{
     operatorLeft = null
     operatorRight = null
     operation = null
+    currentState = null
     renderReplace("0")
 })
 
@@ -133,19 +132,19 @@ remove.addEventListener("click", (event) => {
 })
 
 function checkForLastClicked(){
-    if(currentState === "operatorRight"){
-        if(operatorRight){
-            operatorRight = operatorRight.slice(0,-1)
-            renderReplace(operatorRight)
+        if(currentState === "operatorRight"){
+            if(operatorRight){
+                operatorRight = operatorRight.slice(0,-1) || "0"
+                renderReplace(operatorRight)
+            }
+        }else if(currentState === "operatorLeft"){
+            if(operatorLeft) {
+                operatorLeft = operatorLeft.slice(0,-1) || "0"
+                renderReplace(operatorLeft)
+            }
+        }else if(currentState ==="operation"){
+            if(operation){
+                operation = null
+            }
         }
-    }else if(currentState === "operatorLeft"){
-        if(operatorLeft) {
-            operatorLeft = operatorLeft.slice(0,-1)
-            renderReplace(operatorLeft)
-        }
-    }else if(currentState ==="operation"){
-        if(operation){
-            operation = null
-        }
-    }
 }
