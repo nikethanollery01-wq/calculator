@@ -1,5 +1,4 @@
 let operatorLeft, operatorRight, operation, currentState
-const container = document.querySelector(".container")
 const screenRender = document.querySelector('#screen')
 const numberListener = document.querySelector('.numbers-container')
 const operatorListener = document.querySelector('.operator-container')
@@ -129,16 +128,13 @@ function renderAppend(value){
     screenRender.textContent += value
 }
 
-container.addEventListener("click", (event) => {
-    let target = event.target
-    if(target.classList.contains("remove")){
-       checkForLastClicked()
-    }
+remove.addEventListener("click", (event) => {
+    checkForLastClicked()
 })
 
 function checkForLastClicked(){
     if(currentState === "operatorRight"){
-        if(operatorRight) {
+        if(operatorRight){
             operatorRight = operatorRight.slice(0,-1)
             renderReplace(operatorRight)
         }
